@@ -5,6 +5,7 @@ import 'package:employee_management/widgets/employee_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
 import 'fixtures.dart';
 
@@ -191,6 +192,36 @@ void main() {
     await tester.tap(find.widgetWithText(ChoiceChip, 'Inactive'));
     await tester.pump();
     expect(find.text('Showing 1 of 3'), findsOneWidget);
+  });
+
+  testWidgets('a slow first load explains the server is waking up', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(900, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      EmployeeApp(
+        api: EmployeeApi(
+          baseUrl: 'http://api.test/api',
+          client: MockClient((_) async {
+            await Future<void>.delayed(const Duration(seconds: 10));
+            return jsonResponse(sampleResponse);
+          }),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.byKey(const ValueKey('waking-up-banner')), findsNothing);
+
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.byKey(const ValueKey('waking-up-banner')), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('waking-up-banner')), findsNothing);
+    expect(find.text('Vikram Rao'), findsOneWidget);
   });
 
   testWidgets('shows an empty state', (tester) async {

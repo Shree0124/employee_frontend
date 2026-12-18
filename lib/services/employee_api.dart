@@ -28,7 +28,8 @@ class EmployeeApi {
 
   final http.Client _client;
   final String _baseUrl;
-  static const _timeout = Duration(seconds: 15);
+  // Long enough for a free Render instance to wake up (~50s) on first request.
+  static const _timeout = Duration(seconds: 60);
   static const _headers = {'Accept': 'application/json'};
 
   /// Fetches the whole list once; search and filters are applied on the

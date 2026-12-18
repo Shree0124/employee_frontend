@@ -36,7 +36,8 @@ Requires the Flutter SDK (3.x) and the backend running (see the backend repo).
 
 ```bash
 flutter pub get
-flutter run -d chrome                     # web, uses http://localhost:8000/api
+flutter run -d chrome                     # web, uses http://localhost:8000/api (debug)
+flutter run -d chrome --release           # web, uses the live Render API
 flutter run -d emulator-5554              # Android emulator, uses http://10.0.2.2:8000/api automatically
 flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000/api   # physical device on your LAN
 ```
@@ -47,7 +48,7 @@ For a physical device, start the backend with `php artisan serve --host=0.0.0.0`
 
 ```bash
 flutter analyze
-flutter test          # 45 tests: parsing, date format, filters, green badge, skeleton loading, responsive layout, add form, status change, error/empty states
+flutter test          # 46 tests: parsing, date format, filters, green badge, skeleton loading, responsive layout, add form, status change, error/empty states
 ```
 
 ## Deploy to Vercel
@@ -56,15 +57,17 @@ flutter test          # 45 tests: parsing, date format, filters, green badge, sk
 with your API URL ([`scripts/vercel-build.sh`](scripts/vercel-build.sh)). See SPEC.md §8.
 
 1. In Vercel, choose **Add New → Project** and import this repo. Leave the framework preset as *Other*.
-2. Add the environment variable `API_BASE_URL` = `https://<your-render-service>.onrender.com/api`.
-3. Deploy. The first build takes a few minutes because it downloads Flutter.
-4. Put the Vercel URL into the backend's `CORS_ALLOWED_ORIGINS` on Render.
+2. Click **Deploy**. You don't need any environment variable, because release builds already call the live API
+   `https://employee-backend-2w01.onrender.com/api` ([`lib/config.dart`](lib/config.dart)). Set `API_BASE_URL` only to
+   use a different backend. The first build takes a few minutes because it downloads Flutter.
+3. Put the Vercel URL into the backend's `CORS_ALLOWED_ORIGINS` on Render.
 
 > **Quick alternative:** build locally and upload only the static files:
-> `flutter build web --release --dart-define=API_BASE_URL=https://<service>.onrender.com/api`, then
+> `flutter build web --release`, then
 > `cd build/web && npx vercel --prod`.
 
-The backend's free Render plan sleeps when idle. The first load after that can time out; press **Retry**.
+The backend's free Render plan sleeps when idle. The first load after that takes up to about a minute; the app shows a
+"Waking up the server…" notice while it waits.
 
 ## AI-native, spec-driven workflow
 

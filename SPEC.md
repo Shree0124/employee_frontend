@@ -222,8 +222,11 @@ Stack traces are never exposed.
    * The Save button shows progress and can't be pressed twice. On success it returns to the list.
 
 ### 6.3 Config
-The API base URL comes from `--dart-define=API_BASE_URL=...`. The default is `http://localhost:8000/api`,
-or `http://10.0.2.2:8000/api` on the Android emulator.
+The API base URL comes from `--dart-define=API_BASE_URL=...` when given. Otherwise **release builds** (including
+the Vercel site) use the deployed backend `https://employee-backend-2w01.onrender.com/api`. Debug runs use
+`http://localhost:8000/api`, or `http://10.0.2.2:8000/api` on the Android emulator. Requests time out after
+60s, which is long enough for a sleeping free Render instance to wake up. If the first load takes more than 4s, the list shows a
+"Waking up the server…" notice above the skeleton cards.
 
 ### 6.4 Date format
 * **On screen:** every date uses `DD Mon YYYY`, e.g. `17 Dec 2026` or `09 Mar 2020` (the "as of" date and the joining date).
@@ -292,5 +295,5 @@ One codebase serves phones, tablets and desktop browsers. Layout follows the **a
   production, set it to the Vercel URL. Only `GET`, `POST`, `PATCH` and `OPTIONS` are allowed.
 * **Runtime settings:** `APP_ENV=production`, `APP_DEBUG=false`, `CACHE_STORE=file` (it also caches the Firebase OAuth
   token), `SESSION_DRIVER=array` (the API is stateless), `LOG_CHANNEL=stderr`.
-* Free Render instances sleep when idle. The first request after a sleep can take about 50s and may hit the app's 15s
-  timeout. The error state's **Retry** button covers this.
+* Free Render instances sleep when idle. The first request after a sleep can take about 50s. The app waits up to 60s
+  and shows a "Waking up the server…" notice; **Retry** covers anything longer.

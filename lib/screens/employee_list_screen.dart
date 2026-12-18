@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../models/employee.dart';
@@ -28,6 +30,12 @@ class _EmployeeListScreenState extends State<EmployeeListScreen> {
   bool _loading = true;
   int _requestId = 0;
 
+  /// Set when the first load takes a while (sleeping free-tier server).
+  bool _slow = false;
+  Timer? _slowTimer;
+
+  static const slowAfter = Duration(seconds: 4);
+
   @override
   void initState() {
     super.initState();
@@ -36,6 +44,7 @@ class _EmployeeListScreenState extends State<EmployeeListScreen> {
 
   @override
   void dispose() {
+    _slowTimer?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -45,6 +54,11 @@ class _EmployeeListScreenState extends State<EmployeeListScreen> {
     setState(() {
       _loading = true;
       _error = null;
+      _slow = false;
+    });
+    _slowTimer?.cancel();
+    _slowTimer = Timer(slowAfter, () {
+      if (mounted && _loading && id == _requestId) setState(() => _slow = true);
     });
     try {
       final result = await widget.api.fetchEmployees();
@@ -59,6 +73,8 @@ class _EmployeeListScreenState extends State<EmployeeListScreen> {
         _error = e.message;
         _loading = false;
       });
+    } finally {
+      if (id == _requestId) _slowTimer?.cancel();
     }
   }
 
@@ -302,11 +318,21 @@ class _EmployeeListScreenState extends State<EmployeeListScreen> {
 
     if (_loading && _result == null) {
       // Skeleton cards in the same grid as the real ones.
-      return _Grid(
+      final grid = _Grid(
         count: columns * 3,
         columns: columns,
         padding: gridPadding,
         itemBuilder: (_) => const SkeletonCard(),
+      );
+      if (!_slow) return grid;
+      return Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(pad, 4, pad, 8),
+            child: _WakingUpBanner(),
+          ),
+          Expanded(child: grid),
+        ],
       );
     }
 
@@ -723,6 +749,44 @@ class _Grid extends StatelessWidget {
                 ),
               );
       },
+    );
+  }
+}
+
+/// Shown when the first load is slow: the free backend may be waking up.
+class _WakingUpBanner extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey('waking-up-banner'),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppColors.blush.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: const Row(
+        children: [
+          SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.2,
+              color: AppColors.sage,
+            ),
+          ),
+          SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Waking up the server… the first load can take up to a minute.',
+              style: TextStyle(
+                color: AppColors.forest,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
