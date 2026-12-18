@@ -48,7 +48,7 @@ For a physical device, start the backend with `php artisan serve --host=0.0.0.0`
 
 ```bash
 flutter analyze
-flutter test          # 46 tests: parsing, date format, filters, green badge, skeleton loading, responsive layout, add form, status change, error/empty states
+flutter test          # 50 tests: parsing, date format, filters, green badge, skeleton loading, responsive layout, add form, status change, error/empty states
 ```
 
 ## Deploy to Vercel

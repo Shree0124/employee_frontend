@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/employee.dart';
 import '../theme/app_colors.dart';
+import '../theme/breakpoints.dart';
 import '../utils/date_format.dart';
 
 /// Card colours (SPEC.md §6.2). Every card is white with a blush border;
@@ -543,6 +544,99 @@ class MessageView extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Desktop web (≥ 1024px): no back arrow; a breadcrumb leads back instead
+/// (SPEC.md §6.5). Phones and tablets keep the arrow.
+bool isDesktopWidth(BuildContext context) =>
+    MediaQuery.sizeOf(context).width >= Breakpoints.expanded;
+
+/// "Employees › [current]". Clicking "Employees" returns to the list.
+class Breadcrumb extends StatefulWidget {
+  const Breadcrumb({super.key, required this.current});
+
+  final String current;
+
+  @override
+  State<Breadcrumb> createState() => _BreadcrumbState();
+}
+
+class _BreadcrumbState extends State<Breadcrumb> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = AppColors.cream.withValues(alpha: 0.75);
+    return Row(
+      key: const ValueKey('breadcrumb'),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        MouseRegion(
+          cursor: SystemMouseCursors.click,
+          onEnter: (_) => setState(() => _hover = true),
+          onExit: (_) => setState(() => _hover = false),
+          child: Semantics(
+            button: true,
+            label: 'Back to employees',
+            child: GestureDetector(
+              key: const ValueKey('breadcrumb-employees'),
+              onTap: () => Navigator.of(context).maybePop(),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.cream.withValues(
+                    alpha: _hover ? 0.16 : 0.08,
+                  ),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.groups_rounded,
+                      size: 16,
+                      color: AppColors.cream,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Employees',
+                      style: TextStyle(
+                        color: AppColors.cream,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        decoration: _hover ? TextDecoration.underline : null,
+                        decorationColor: AppColors.cream,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Icon(Icons.chevron_right_rounded, size: 18, color: muted),
+        ),
+        Flexible(
+          child: Text(
+            widget.current,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: muted,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

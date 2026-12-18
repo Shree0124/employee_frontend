@@ -6,6 +6,7 @@ import 'package:employee_management/services/employee_api.dart';
 import 'package:employee_management/theme/app_theme.dart';
 import 'package:employee_management/widgets/employee_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures.dart';
@@ -167,6 +168,74 @@ void main() {
         .getBottomLeft(find.byKey(const ValueKey('save-employee')))
         .dy;
     expect(844 - saveBottom, lessThanOrEqualTo(24));
+  });
+
+  /// Pushes [screen] on top of a placeholder list so going back can be checked.
+  Future<void> pushOverList(WidgetTester tester, Widget screen) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () =>
+                  Navigator.of(context)
+                      .push(MaterialPageRoute<void>(builder: (_) => screen)),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+  }
+
+  for (final width in [390.0, 820.0]) {
+    testWidgets('phone/tablet (${width.toInt()}px) keep the back arrow', (
+      tester,
+    ) async {
+      setSize(tester, width);
+      await pushOverList(
+        tester,
+        EmployeeDetailScreen(employee: employee, api: api()),
+      );
+      expect(find.byType(BackButton), findsOneWidget);
+      expect(find.byKey(const ValueKey('breadcrumb')), findsNothing);
+    });
+  }
+
+  testWidgets('desktop detail: no back arrow; breadcrumb and Esc go back', (
+    tester,
+  ) async {
+    setSize(tester, 1440);
+    await pushOverList(
+      tester,
+      EmployeeDetailScreen(employee: employee, api: api()),
+    );
+    expect(find.byType(BackButton), findsNothing);
+    expect(find.byKey(const ValueKey('breadcrumb')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('breadcrumb-employees')));
+    await tester.pumpAndSettle();
+    expect(find.text('open'), findsOneWidget); // back on the list
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.text('open'), findsOneWidget);
+  });
+
+  testWidgets('desktop add screen: breadcrumb instead of back arrow', (
+    tester,
+  ) async {
+    setSize(tester, 1440);
+    await pushOverList(tester, AddEmployeeScreen(api: api()));
+    expect(find.byType(BackButton), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('breadcrumb-employees')));
+    await tester.pumpAndSettle();
+    expect(find.text('open'), findsOneWidget);
   });
 
   testWidgets('desktop detail uses a compact horizontal header', (

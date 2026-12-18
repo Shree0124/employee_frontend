@@ -96,170 +96,211 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
   Widget build(BuildContext context) {
     final e = _employee;
     final expandedHeight = EmployeeDetailScreen._expandedHeight(context);
+    final desktop = isDesktopWidth(context);
 
-    return Scaffold(
-      backgroundColor: AppColors.cream,
-      body: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            pinned: true,
-            expandedHeight: expandedHeight,
-            backgroundColor: AppColors.forest,
-            foregroundColor: AppColors.cream,
-            flexibleSpace: LayoutBuilder(
-              builder: (context, constraints) {
-                final topInset = MediaQuery.paddingOf(context).top;
-                final collapsedHeight = kToolbarHeight + topInset;
-                // 1.0 = fully expanded, 0.0 = collapsed to the toolbar.
-                final fullHeight = expandedHeight + topInset;
-                final t =
-                    ((constraints.maxHeight - collapsedHeight) /
-                            (fullHeight - collapsedHeight))
-                        .clamp(0.0, 1.0);
+    // Esc goes back on desktop, where there is no back arrow.
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): () =>
+            Navigator.of(context).maybePop(),
+      },
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
+          backgroundColor: AppColors.cream,
+          body: CustomScrollView(
+            slivers: [
+              SliverAppBar(
+                pinned: true,
+                automaticallyImplyLeading: !desktop,
+                expandedHeight: expandedHeight,
+                backgroundColor: AppColors.forest,
+                foregroundColor: AppColors.cream,
+                flexibleSpace: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final topInset = MediaQuery.paddingOf(context).top;
+                    final collapsedHeight = kToolbarHeight + topInset;
+                    // 1.0 = fully expanded, 0.0 = collapsed to the toolbar.
+                    final fullHeight = expandedHeight + topInset;
+                    final t =
+                        ((constraints.maxHeight - collapsedHeight) /
+                                (fullHeight - collapsedHeight))
+                            .clamp(0.0, 1.0);
 
-                return Stack(
-                  fit: StackFit.expand,
-                  clipBehavior: Clip.hardEdge,
-                  children: [
-                    // Always laid out at full size and anchored to the bottom,
-                    // so collapsing slides it up under the toolbar instead of
-                    // squeezing (and overflowing) its contents.
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      height: fullHeight,
-                      child: Opacity(
-                        opacity: t,
-                        child: _Header(
-                          employee: e,
-                          wide: Breakpoints.twoPane(constraints.maxWidth),
-                        ),
-                      ),
-                    ),
-                    // Name fades into the toolbar as the header collapses.
-                    Positioned(
-                      left: 56,
-                      right: 16,
-                      bottom: 0,
-                      height: kToolbarHeight,
-                      child: Opacity(
-                        opacity: (1 - t * 2.5).clamp(0.0, 1.0),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            e.name,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.cream,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700,
+                    return Stack(
+                      fit: StackFit.expand,
+                      clipBehavior: Clip.hardEdge,
+                      children: [
+                        // Always laid out at full size and anchored to the bottom,
+                        // so collapsing slides it up under the toolbar instead of
+                        // squeezing (and overflowing) its contents.
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          height: fullHeight,
+                          child: Opacity(
+                            opacity: t,
+                            child: _Header(
+                              employee: e,
+                              wide: Breakpoints.twoPane(constraints.maxWidth),
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
-          SliverToBoxAdapter(
-            // Responsive (SPEC.md §6.5): one column on phones; two columns on
-            // wide screens (overview | contact + employment).
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final width = constraints.maxWidth;
-                final twoPane = Breakpoints.twoPane(width);
-                final pad = Breakpoints.pagePadding(width);
-
-                final overview = <Widget>[
-                  // Two columns: a label here mirrors "Contact" on the right,
-                  // so the first cards of both columns line up.
-                  if (twoPane) const SectionLabel('Overview', topPadding: 0),
-                  if (e.isHighlighted) ...[
-                    _RecognitionBanner(),
-                    const SizedBox(height: 16),
-                  ],
-                  _StatsRow(employee: e),
-                  const SectionLabel('Status'),
-                  _StatusCard(
-                    employee: e,
-                    saving: _savingStatus,
-                    onChanged: _setStatus,
-                  ),
-                ];
-                final details = <Widget>[
-                  SectionLabel('Contact', topPadding: twoPane ? 0 : 20),
-                  ShadowCard(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: _InfoRow(
-                      icon: Icons.mail_outline_rounded,
-                      label: 'Email',
-                      value: e.email,
-                      trailing: const Icon(
-                        Icons.copy_rounded,
-                        size: 18,
-                        color: AppColors.sage,
-                      ),
-                      onTap: () => _copyEmail(context),
-                    ),
-                  ),
-                  const SectionLabel('Employment'),
-                  ShadowCard(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Column(
-                      children: [
-                        _InfoRow(
-                          icon: Icons.badge_outlined,
-                          label: 'Employee ID',
-                          value: e.id,
-                        ),
-                        const _RowDivider(),
-                        _InfoRow(
-                          icon: Icons.work_outline_rounded,
-                          label: 'Designation',
-                          value: e.designation,
-                        ),
-                        const _RowDivider(),
-                        _InfoRow(
-                          icon: Icons.apartment_rounded,
-                          label: 'Department',
-                          value: e.department,
-                        ),
+                        // Desktop: breadcrumb in the toolbar row, aligned with the content.
+                        if (desktop)
+                          Positioned(
+                            top: topInset,
+                            left: 0,
+                            right: 0,
+                            height: kToolbarHeight,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 32,
+                              ),
+                              child: Center(
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 1200 - 48,
+                                  ),
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: Breadcrumb(current: e.name),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        // Name fades into the toolbar as the header collapses
+                        // (desktop already shows it in the breadcrumb).
+                        if (!desktop)
+                          Positioned(
+                            left: 56,
+                            right: 16,
+                            bottom: 0,
+                            height: kToolbarHeight,
+                            child: Opacity(
+                              opacity: (1 - t * 2.5).clamp(0.0, 1.0),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  e.name,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: AppColors.cream,
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
                       ],
-                    ),
-                  ),
-                ];
+                    );
+                  },
+                ),
+              ),
+              SliverToBoxAdapter(
+                // Responsive (SPEC.md §6.5): one column on phones; two columns on
+                // wide screens (overview | contact + employment).
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final width = constraints.maxWidth;
+                    final twoPane = Breakpoints.twoPane(width);
+                    final pad = Breakpoints.pagePadding(width);
 
-                Widget column(List<Widget> children) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: children,
-                );
+                    final overview = <Widget>[
+                      // Two columns: a label here mirrors "Contact" on the right,
+                      // so the first cards of both columns line up.
+                      if (twoPane)
+                        const SectionLabel('Overview', topPadding: 0),
+                      if (e.isHighlighted) ...[
+                        _RecognitionBanner(),
+                        const SizedBox(height: 16),
+                      ],
+                      _StatsRow(employee: e),
+                      const SectionLabel('Status'),
+                      _StatusCard(
+                        employee: e,
+                        saving: _savingStatus,
+                        onChanged: _setStatus,
+                      ),
+                    ];
+                    final details = <Widget>[
+                      SectionLabel('Contact', topPadding: twoPane ? 0 : 20),
+                      ShadowCard(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: _InfoRow(
+                          icon: Icons.mail_outline_rounded,
+                          label: 'Email',
+                          value: e.email,
+                          trailing: const Icon(
+                            Icons.copy_rounded,
+                            size: 18,
+                            color: AppColors.sage,
+                          ),
+                          onTap: () => _copyEmail(context),
+                        ),
+                      ),
+                      const SectionLabel('Employment'),
+                      ShadowCard(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Column(
+                          children: [
+                            _InfoRow(
+                              icon: Icons.badge_outlined,
+                              label: 'Employee ID',
+                              value: e.id,
+                            ),
+                            const _RowDivider(),
+                            _InfoRow(
+                              icon: Icons.work_outline_rounded,
+                              label: 'Designation',
+                              value: e.designation,
+                            ),
+                            const _RowDivider(),
+                            _InfoRow(
+                              icon: Icons.apartment_rounded,
+                              label: 'Department',
+                              value: e.department,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ];
 
-                return Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: twoPane ? 1200 : 760),
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(pad, 20, pad, 32),
-                      child: twoPane
-                          ? Row(
-                              key: const ValueKey('detail-two-pane'),
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(flex: 6, child: column(overview)),
-                                const SizedBox(width: 24),
-                                Expanded(flex: 5, child: column(details)),
-                              ],
-                            )
-                          : column([...overview, ...details]),
-                    ),
-                  ),
-                );
-              },
-            ),
+                    Widget column(List<Widget> children) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: children,
+                    );
+
+                    return Center(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: twoPane ? 1200 : 760,
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(pad, 20, pad, 32),
+                          child: twoPane
+                              ? Row(
+                                  key: const ValueKey('detail-two-pane'),
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(flex: 6, child: column(overview)),
+                                    const SizedBox(width: 24),
+                                    Expanded(flex: 5, child: column(details)),
+                                  ],
+                                )
+                              : column([...overview, ...details]),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

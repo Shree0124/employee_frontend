@@ -245,6 +245,10 @@ One codebase serves phones, tablets and desktop browsers. Layout follows the **a
 | ≥ 1024 (desktop) | up to 3 cards per row; search and filter chips on **one row**; content capped at 1280px | ″ |
 
 * Cards in the same row of the list grid share the tallest card's height.
+* **Back navigation:** phones and tablets (< 1024px) show the app-bar back arrow. On desktop (≥ 1024px) there is no
+  arrow. The Detail and Add screens show a breadcrumb, **Employees › <name | Add employee>**, in its place;
+  clicking "Employees" goes back. On Detail, **Esc** also goes back. The Add form has no Esc shortcut, so typed data
+  isn't lost by accident.
 * **Add screen, every width:** a **single card** holds the intro and all fields in **one column** (name, email,
   designation, department, joining date, Active switch). The card is centred and at most 640px wide.
 * **Add screen Save button:** pinned to the bottom on phones and narrow windows, where it's easy to reach with a thumb. On wide

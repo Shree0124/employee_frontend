@@ -155,10 +155,14 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Add employee',
-          style: TextStyle(fontWeight: FontWeight.w700),
-        ),
+        // Desktop: breadcrumb instead of a back arrow (SPEC.md §6.5).
+        automaticallyImplyLeading: !isDesktopWidth(context),
+        title: isDesktopWidth(context)
+            ? const Breadcrumb(current: 'Add employee')
+            : const Text(
+                'Add employee',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
       ),
       // One card, one column of fields (SPEC.md §6.2 #3), centred at a
       // readable width on every screen size.
