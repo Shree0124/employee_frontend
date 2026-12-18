@@ -1,3 +1,5 @@
+<img src="web/icons/Icon-192.png" width="96" alt="Employee Management logo">
+
 # Employee Management: Frontend (Flutter)
 
 A Flutter client (web, Android, iOS, Windows) for the Employee Management API. It shows every employee. **Active
@@ -97,5 +99,6 @@ lib/
   screens/add_employee_screen.dart               add form (FAB on the list opens it)
   widgets/employee_widgets.dart                  white card, green 5+ yrs badge
 assets/fonts/                                    Plus Jakarta Sans (SIL OFL)
+assets/brand/                                    logo sources (SVG) + header logo; app icons are generated from logo-dark-rounded.svg
 scripts/, vercel.json                            Vercel build (SPEC §8)
 ```

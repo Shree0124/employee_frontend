@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="1024" height="1024">
+<defs><linearGradient id="g" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#3C4D3E"/><stop offset="1" stop-color="#527553"/></linearGradient></defs>
+<rect width="512" height="512" rx="116" fill="#FFF3E7"/>
+<g transform="translate(256 256) scale(1.07) translate(-256 -276)">
+  <g fill="#527553" opacity="0.55">
+    <circle cx="148" cy="262" r="40"/><path d="M76 404 a72 72 0 0 1 144 0 z"/>
+    <circle cx="364" cy="262" r="40"/><path d="M292 404 a72 72 0 0 1 144 0 z"/>
+  </g>
+  <g fill="#3C4D3E" stroke="#FFF3E7" stroke-width="14" paint-order="stroke">
+    <circle cx="256" cy="200" r="60"/>
+    <path d="M144 404 a112 112 0 0 1 224 0 z"/>
+  </g>
+  <circle cx="374" cy="380" r="62" fill="#527553" stroke="#FFF3E7" stroke-width="14"/>
+  <circle cx="374" cy="380" r="62" fill="none" stroke="#527553" stroke-width="0"/>
+  <path d="M374.0,348.0 L382.5,370.3 L406.3,371.5 L387.8,386.5 L394.0,409.5 L374.0,396.5 L354.0,409.5 L360.2,386.5 L341.7,371.5 L365.5,370.3Z" fill="#FFF3E7" stroke="#FFF3E7" stroke-width="4" stroke-linejoin="round"/>
+</g></svg>

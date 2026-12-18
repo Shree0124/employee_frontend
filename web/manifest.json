@@ -1,11 +1,11 @@
 {
-    "name": "employee_management",
-    "short_name": "employee_management",
+    "name": "Employee Management",
+    "short_name": "Employees",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FFF3E7",
+    "theme_color": "#3C4D3E",
+    "description": "Employee directory: active employees with more than 5 years are highlighted.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

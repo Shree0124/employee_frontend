@@ -482,6 +482,28 @@ class _Hero extends StatelessWidget {
                 children: [
                   Row(
                     children: [
+                      // Brand mark (assets/brand), cream tile on the gradient.
+                      Container(
+                        key: const ValueKey('app-logo'),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.18),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Image.asset(
+                          'assets/brand/logo-light.png',
+                          width: 52,
+                          height: 52,
+                          filterQuality: FilterQuality.medium,
+                          semanticLabel: 'Employee Management logo',
+                        ),
+                      ),
+                      const SizedBox(width: 14),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

@@ -262,6 +262,10 @@ One codebase serves phones, tablets and desktop browsers. Layout follows the **a
 * Motion: a fade-forward page transition (Cupertino on iOS), card hover lift on desktop, pulsing skeletons.
 * Snackbars float, use `forest`, and are at most 420px wide on desktop.
 * Only the four palette colours (§6.1) and white are used; translucency is used for tints.
+* **Logo:** a team of three with a sage "★" badge (the "5+ yrs" highlight), on a `forest` → `sage` rounded tile. The
+  header uses the cream variant. Sources are in `assets/brand/*.svg`. The web favicon, PWA (including maskable), Android,
+  iOS and Windows icons are rendered from them. The app name is "Employee Management" ("Employees" on launchers), and
+  the web `theme-color` is `forest`.
 
 ## 7. Acceptance criteria → tests
 
