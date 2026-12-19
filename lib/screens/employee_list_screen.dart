@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../models/employee.dart';
 import '../services/employee_api.dart';
@@ -125,54 +126,64 @@ class _EmployeeListScreenState extends State<EmployeeListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.cream,
-      floatingActionButton: FloatingActionButton.extended(
-        key: const ValueKey('add-employee-fab'),
-        onPressed: _openAddEmployee,
-        backgroundColor: AppColors.sage,
-        foregroundColor: AppColors.cream,
-        elevation: 6,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        icon: const Icon(Icons.person_add_alt_1_rounded),
-        label: const Text(
-          'Add employee',
-          style: TextStyle(fontWeight: FontWeight.w700),
-        ),
+    // No AppBar here, so set the status bar style for the green hero header.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
       ),
-      // Responsive (SPEC.md §6.5): 1 column on phones, 2 on tablets, 3 on desktop.
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth;
-          final size = Breakpoints.of(width);
-          final pad = Breakpoints.pagePadding(width);
-          final maxWidth = Breakpoints.contentMaxWidth(width);
+      child: Scaffold(
+        backgroundColor: AppColors.cream,
+        floatingActionButton: FloatingActionButton.extended(
+          key: const ValueKey('add-employee-fab'),
+          onPressed: _openAddEmployee,
+          backgroundColor: AppColors.sage,
+          foregroundColor: AppColors.cream,
+          elevation: 6,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          icon: const Icon(Icons.person_add_alt_1_rounded),
+          label: const Text(
+            'Add employee',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ),
+        // Responsive (SPEC.md §6.5): 1 column on phones, 2 on tablets, 3 on desktop.
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final size = Breakpoints.of(width);
+            final pad = Breakpoints.pagePadding(width);
+            final maxWidth = Breakpoints.contentMaxWidth(width);
 
-          Widget constrained(Widget child) => Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: maxWidth),
-              child: child,
-            ),
-          );
-
-          return Column(
-            children: [
-              _Hero(
-                meta: _result?.meta,
-                loading: _loading,
-                onRefresh: _load,
-                padding: pad,
-                maxWidth: maxWidth,
+            Widget constrained(Widget child) => Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxWidth),
+                child: child,
               ),
-              constrained(_buildToolbar(size, pad)),
-              Expanded(
-                child: constrained(
-                  _buildBody(Breakpoints.listColumns(width), pad),
+            );
+
+            return Column(
+              children: [
+                _Hero(
+                  meta: _result?.meta,
+                  loading: _loading,
+                  onRefresh: _load,
+                  padding: pad,
+                  maxWidth: maxWidth,
                 ),
-              ),
-            ],
-          );
-        },
+                constrained(_buildToolbar(size, pad)),
+                Expanded(
+                  child: constrained(
+                    _buildBody(Breakpoints.listColumns(width), pad),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
