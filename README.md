@@ -40,7 +40,9 @@ Requires the Flutter SDK (3.x) and the backend running (see the backend repo).
 flutter pub get
 flutter run -d chrome                     # web, uses http://localhost:8000/api (debug)
 flutter run -d chrome --release           # web, uses the live Render API
-flutter run -d emulator-5554              # Android emulator, uses http://10.0.2.2:8000/api automatically
+flutter run -d emulator-5554              # Android: uses the live Render API
+flutter run -d emulator-5554 --dart-define=API_BASE_URL=http://10.0.2.2:8000/api   # Android emulator → local backend
+flutter build apk --release               # installable APK → build/app/outputs/flutter-apk/app-release.apk
 flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000/api   # physical device on your LAN
 ```
 

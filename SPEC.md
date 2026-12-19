@@ -223,8 +223,9 @@ Stack traces are never exposed.
 
 ### 6.3 Config
 The API base URL comes from `--dart-define=API_BASE_URL=...` when given. Otherwise **release builds** (including
-the Vercel site) use the deployed backend `https://employee-backend-2w01.onrender.com/api`. Debug runs use
-`http://localhost:8000/api`, or `http://10.0.2.2:8000/api` on the Android emulator. Requests time out after
+the Vercel site) and **all Android builds** use the deployed backend `https://employee-backend-2w01.onrender.com/api`
+(an APK on a phone can't reach a backend on a PC). Web and desktop debug runs use `http://localhost:8000/api`. The
+Android manifest declares `INTERNET` for all build types; without it, release APKs can't make network calls. Requests time out after
 60s, which is long enough for a sleeping free Render instance to wake up. If the first load takes more than 4s, the list shows a
 "Waking up the server…" notice above the skeleton cards.
 
